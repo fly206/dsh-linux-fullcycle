@@ -1,6 +1,6 @@
 {
   "name": "@fly206/dsh-linux-fullcycle",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Linux full-pipeline agent preset (requirements, research, prototype, coding, testing, tuning, deployment) with bundled stage skills.",
   "type": "module",
   "license": "MIT",
