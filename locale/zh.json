@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Linux 全流程编程预设",
+    "description": "需求到部署的七阶段 Linux 工程 Agent 预设，内置各阶段技能与用户确认门禁。",
+    "detail": "docs/DETAIL.md"
+  }
+}

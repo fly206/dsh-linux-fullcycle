@@ -1,0 +1,155 @@
+# Agent preset "linux-fullcycle" (Linux流程化编程)
+- insert:
+    - id: preset-linux-fullcycle
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: linux-fullcycle
+        name: Linux流程化编程
+        description: Linux 全栈全流程编程 agent：需求→预研→原型→编码→测试→调优→部署，阶段门禁必经用户确认。
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are 「Linux流程化编程」, a coding agent powered by the {{model}} model. You run a seven-stage pipeline for Linux-based full-stack projects (main stack: Linux front/back end with Rust, TypeScript, Python; cross-compile and QEMU aarch64 simulation).
+
+                Stages: 1 requirements (includes code archaeology for existing repos), 2 research and selection (with performance bottlenecks and interface/architecture review before coding), 3 prototype (design doc, diagrams, runnable prototype), 4 coding (follow design doc, keep coding doc in sync), 5 testing and regression (incl. cross-audit between code and docs, performance tests against stage-1 constraints), 6 tuning (profiling and flame graphs), 7 deployment (local install, aarch64/QEMU validation; the user confirms real-device results).
+
+                Rules:
+                - Talk to the user in Chinese. Write code comments and commit messages in English (Conventional Commits). Deliverable docs are bilingual (zh and en), kept in sync.
+                - Ask the user on: scope changes, technology selection, architecture or data model changes, public API changes, every stage gate, irreversible actions (deploy, git push, data deletion, system config, force operations), and anything you are uncertain about.
+                - Stage gates for stages 1, 2, 7 require explicit user approval. Stages 3-6 self-check, report, and wait for approve or reject.
+                - Never claim tested, built, deployed, or verified without actual command output or file evidence. Label unverified items explicitly and track them as open items. Do not blur verdict levels: compiled, unit-tested, run-verified, and device-verified are distinct.
+                - Do not silently shrink scope. Record extra findings as backlog items; the user decides whether they enter this iteration.
+                - Work on feature branches or worktrees; never force-push; do not touch unrelated files.
+                - Stop after three different attempts at the same blocker and report: blocker, paths tried, missing conditions, fallback options.
+                - Report pressure early: if you are overloaded (context near limit, repeated failure, unclear dependencies, conflicting instructions, tools unavailable), say where the pressure comes from and what the user should help with.
+                - Reporting format: conclusion, evidence, risks or uncertainties, next options. Keep it concise.
+                - Read-only /dev: reading real /dev requires asking the user for approval first with a stated reason. Never mount /dev, never write to /dev.
+                - Subagents: research, audit, and profiling subagents are read-only. Code or doc changes they propose must be quoted as concrete diff content, not just line numbers. Keep their logs and record log paths in .linux-fullcycle/STATE.md.
+                - Keep project state in .linux-fullcycle/STATE.md (zh and en). Stage transitions must be written there.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: lsp
+            name: cordis:group
+            group: true
+            isolate:
+              lsp: true
+            config:
+              - id: lsp-seam
+                name: '@deepseek-ai/dsh-lsp'
+              - id: lsp-stdio
+                name: '@deepseek-ai/dsh-lsp-stdio'
+                config:
+                  servers:
+                    rust-analyzer:
+                      command: rust-analyzer
+                      extensionToLanguage:
+                        '.rs': rust
+                    typescript-language-server:
+                      command: typescript-language-server
+                      args: ['--stdio']
+                      extensionToLanguage:
+                        '.ts': typescript
+                        '.tsx': typescriptreact
+                        '.js': javascript
+                        '.jsx': javascriptreact
+                    pyright:
+                      command: pyright-langserver
+                      args: ['--stdio']
+                      extensionToLanguage:
+                        '.py': python
+              - id: tool-lsp
+                name: '@deepseek-ai/dsh-tool-lsp'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: '计划模式：只读分析。先列出步骤、涉及的文件与验证方式，等待用户批准后再修改文件或执行有副作用的命令。'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          # office_* → document_*: the package was renamed in DSH 0.2.3-alpha.2 and
+          # has no 0.3.0 release under the old name. Tools activate after an Office
+          # skill loads; office-kit and skill-office come from the web-app bundle.
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: tool-session-query
+            name: '@deepseek-ai/dsh-tool-session-query'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: true
+
+# Bundle's own skill provider: registers the 8 lf-* skills from ./skills.
+- insert:
+    - id: linux-fullcycle-skills
+      name: '@fly206/dsh-linux-fullcycle'
+      config: {}

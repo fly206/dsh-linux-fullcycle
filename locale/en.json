@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Linux full-cycle preset",
+    "description": "Seven-stage Linux engineering preset (requirements to deployment) with bundled stage skills and explicit user gates.",
+    "detail": "docs/DETAIL.md"
+  }
+}
